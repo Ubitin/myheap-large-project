@@ -24,5 +24,6 @@ void heap_dump();
 void flist_insert(block* b);
 void flist_erase(block* b);
 block* flist_find_fit(size_t need);
+block *flist_head();
 
 #endif

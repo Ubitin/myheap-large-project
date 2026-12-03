@@ -15,9 +15,10 @@ void arena_init(size_t bytes) {
     void* p = os_alloc(bytes);
     arena_base = p; arena_total = bytes;
     arena_head = (block*)p;
-    arena_head->size = arena_total;
+    arena_head->size = arena_total;                /*无标记*/
     arena_head->prev_size = 0;
     arena_head->pre = NULL , arena_head->next = NULL;
+    flist_insert(arena_head);                      /*将整块申请的内存插入空闲链表*/
 }
 
 char* arena_begin() {return arena_base;}           /*提供的外部接口，用于返回首址*/

@@ -5,7 +5,7 @@
 #include "os_alloc.h"
 
 int heap_check() {
-    char* base = arena_begin() ; char* end = arena_bump();
+    char* base = arena_begin();char *end = arena_begin() + arena_size();
     block* b = (block*)base;
     for(;(char*)b < end;b = next_block(b)) {
         size_t sz = b->size & SIZE_MASK;

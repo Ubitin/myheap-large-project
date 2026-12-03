@@ -2,7 +2,6 @@
 #include "myheap.h"
 #include "block.h"
 
-/*尚未完成测试*/
 static block* free_head = NULL;
 
 void flist_insert(block* b) {                    //插入新空闲块 b
@@ -13,14 +12,11 @@ void flist_insert(block* b) {                    //插入新空闲块 b
 }
 
 void flist_erase(block* b) {                     //删除空闲块 b
-    if(b->pre) {
-        b->next->pre = b->pre;
-    }
-    else {
-        b->next->pre = NULL;
-        free_head = b->next;
-    }
-    if(b->next) b->pre->next = b->next;
+    if(b == NULL) return;
+    if(b->pre) b->pre->next = b->next;
+    else free_head = b->next;
+    if(b->next) b->next->pre = b->pre;
+    b->pre = b->next = NULL;
 }
 
 block* flist_find_fit(size_t need) {             //遍历空闲链表找到第一个匹配的块，若无则返回空指针
@@ -29,3 +25,5 @@ block* flist_find_fit(size_t need) {             //遍历空闲链表找到第�
     }
     return NULL;
 }
+
+block *flist_head() {return free_head;}
