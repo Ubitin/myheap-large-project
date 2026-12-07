@@ -13,6 +13,7 @@ char* arena_bump();
 void* my_malloc(size_t n);
 void my_free(void* p);
 
+/*在 calloc_realloc.c 中*/
 void* my_calloc(size_t n,size_t sz);
 void* my_realloc(void* p,size_t n);
 

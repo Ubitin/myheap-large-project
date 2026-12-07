@@ -26,5 +26,3 @@ void* my_malloc(size_t n) {
     else b->size = (b->size & SIZE_MASK) | IN_USE;
     return (char*)b + OVERHEAD;                                   /*返回首址（不包含块头）*/
 }
-
-void my_free(void* p) {(void)p;}
