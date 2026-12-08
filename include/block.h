@@ -14,13 +14,13 @@ typedef struct block block;
 struct block {                                          /*结构体 块头 大小：8 + 8 + 32 + 32 = 80*/
     size_t size;                                        /*分配块的大小*/
     size_t prev_size;                                   /*前一个空闲块的大小   用于合并（类似CSAPP中的脚部）*/
-    block *pre;                                         /*后继，类似显式空闲链表*/
-    block *next;                                        /*前驱，类似显示空闲链表*/
+    block *pre;                                         /*空闲链表后继，类似显式空闲链表*/
+    block *next;                                        /*空闲链表前驱，类似显示空闲链表*/
 };
 
 static_assert(sizeof(block) == 32, "块头必须是32字节(16的倍数)");    /*检查块头是否为 32 bits*/
 
-/*物理上的邻居（区别于flist_next , flist_prev*/
+/*虚拟内存上的邻居（区别于flist_next , flist_prev）*/
 static inline block* next_block(block* b) {return (block*)((char*)b + (b->size & SIZE_MASK));}
 static inline block* prev_block(block* b) {return (block*)((char*)b - (b->size & SIZE_MASK));}
 

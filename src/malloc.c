@@ -11,18 +11,20 @@ void* my_malloc(size_t n) {
     size_t need = ALIGN_UP(n) + OVERHEAD;                         /*需要的大小为申请的 n 对齐后加上块头的大小*/
     block *b = flist_find_fit(need);                              /*找到第一块适配的块，返回首址，不破坏堆*/
     if(!b) return NULL;
+    size_t old = b->size & SIZE_MASK;
     flist_erase(b);
+    
 
     /*==========================分裂===================================*/
     size_t rest = (b->size & SIZE_MASK) - need;
-    if(rest > MIN_BLOCK) {
+    if(rest >= MIN_BLOCK) {
         block *p = (block*)((char*)b + need);
         p->size = rest | 0;
         p->prev_size = need;
+        p->next = p->pre = NULL;
         flist_insert(p);
         b->size = need | IN_USE;
-        if(b->next) b->next->prev_size = rest;
     }
-    else b->size = (b->size & SIZE_MASK) | IN_USE;
+    else {b->size = old | IN_USE;}
     return (char*)b + OVERHEAD;                                   /*返回首址（不包含块头）*/
 }

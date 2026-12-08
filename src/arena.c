@@ -21,5 +21,5 @@ void arena_init(size_t bytes) {
     flist_insert(arena_head);                      /*将整块申请的内存插入空闲链表*/
 }
 
-char* arena_begin() {return arena_base;}           /*提供的外部接口，用于返回首址*/
+char* arena_begin() {return (char*)arena_head;}           /*提供的外部接口，用于返回首址*/
 size_t arena_size() {return arena_total;}          /*同上，用于返回申请的块的大小*/
