@@ -4,6 +4,8 @@
 #include "os_alloc.h"
 #include "block.h"
 
+static size_t g_split_cnt = 0;
+
 void* my_malloc(size_t n) {
     if(arena_begin() == NULL || arena_size() == 0) return NULL;   /*检测是否已初始化*/
     if(n == 0) n = 1;                                             /*n = 0 时按照 1 处理*/
@@ -24,7 +26,14 @@ void* my_malloc(size_t n) {
         p->next = p->pre = NULL;
         flist_insert(p);
         b->size = need | IN_USE;
+        g_split_cnt++;
+
+        /*p 的后邻(位于b + old处)的 prev_size 必须为 rest*/
+        block *after = (block*)((char*)b + old);
+        if((char*)after < arena_begin() + arena_size()) after->prev_size = rest;
     }
     else {b->size = old | IN_USE;}
     return (char*)b + OVERHEAD;                                   /*返回首址（不包含块头）*/
 }
+
+size_t heap_split_count(void) {return g_split_cnt;}

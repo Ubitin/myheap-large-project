@@ -65,7 +65,7 @@ int heap_check() {
     }
     if(listed != phys_free) {
         printf("block_cnt = %d , phys_free = %zu , sum = %zu , listed = %zu\n" , block_cnt , phys_free , sum , listed);
-        return 6;                                             //链表块数不一致
+        return 6;                                              //链表块数不一致
     }
 
     return 0;

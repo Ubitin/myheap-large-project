@@ -22,6 +22,17 @@ static_assert(sizeof(block) == 32, "块头必须是32字节(16的倍数)");    /
 
 /*虚拟内存上的邻居（区别于flist_next , flist_prev）*/
 static inline block* next_block(block* b) {return (block*)((char*)b + (b->size & SIZE_MASK));}
-static inline block* prev_block(block* b) {return (block*)((char*)b - (b->size & SIZE_MASK));}
+static inline block* prev_block(block* b) {
+    if(b->prev_size == 0) return NULL;
+    return (block*)((char*)b - b->prev_size);
+}
+
+/*checklist:
+1. 分裂时：
+   a) 新块 p 自己的 prev_size = need
+   b) p 的【后邻】的 prev_size = rest     ← 之前漏的就是这条
+2. 不分配（不分裂）时：整块给出，谁都不改
+3. 合并时：合并后那块的后邻 prev_size = 合并后的总大小
+*/
 
 #endif
