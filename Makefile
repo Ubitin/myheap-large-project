@@ -19,7 +19,7 @@ build/test_%:tests/test_%.c $(OBJ)
 	@mkdir -p build
 	$(CC) $(CFLAGS) $(INC) -Itests $< $(OBJ) -o $@
 
-build/myheap:$(OBJ) build/d1_basic.o 
+build/myheap:$(OBJ) build/d3_merge.o
 	$(CC) $^ -o $@
 
 demo: all

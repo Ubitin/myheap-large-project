@@ -37,7 +37,8 @@ int main() {
         }
         int r = heap_check();
         if (r) { printf("step %d: 违规规则 %d\n", step, r); return 1; }
-        if(step == 990) heap_dump();
+        if(step == 12) heap_dump();
+        if(step == 1) heap_dump();
     }
 
     int alive = ok_cnt - free_cnt;

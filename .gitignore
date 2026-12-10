@@ -3,3 +3,5 @@
 *.so
 *.cast
 core
+/third_party
+/.vscode

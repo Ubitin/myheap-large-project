@@ -1,15 +1,21 @@
-#include<stddef.h>
-#include "block.h"
 #ifndef MYHEAP_H
 #define MYHEAP_H
+#include<stddef.h>
+#include "block.h"
+#include <stdint.h>
+
+#ifdef __cplusplus
+extern "C" {
+#endif
+
+#define MAX_HEAP_BLOCK 8192
 
 /*在 arena.c 中*/
 void arena_init(size_t bytes);
-char* arena_begin();
-size_t arena_size();
+char* arena_begin(void);
+size_t arena_size(void);
 
 /*在 malloc.c 中*/
-char* arena_bump();
 void* my_malloc(size_t n);
 void my_free(void* p);
 size_t heap_split_count(void);
@@ -21,19 +27,41 @@ void* my_calloc(size_t n,size_t sz);
 void* my_realloc(void* p,size_t n);
 
 /*在 check.c 中*/
-int heap_check();
-void heap_dump();
+int heap_check(void);
+void heap_dump(void);
 
 /*在 list.c 中*/
 void flist_insert(block* b);
 void flist_erase(block* b);
 block* flist_find_fit(size_t need);
-block *flist_head();
+block *flist_head(void);
+
+//快照接口
+typedef struct {
+    size_t offset;              //块起始指针（含块头）
+    size_t size;                //块总大小(含块头)
+    uint32_t reserved;          //显式填充，充满8 bytes
+    uint32_t in_use;            //1 = 已分配
+}heap_block_view;
 
 typedef struct {
-    size_t g_split_cnt;
-    size_t g_merge_cnt;
-    size_t g_merge3_cnt;
+    size_t arena_size;
+    size_t block_cnt;
+    size_t used_cnt;
+    size_t free_block_cnt;
+    size_t used_bytes;
+    size_t free_bytes;
+    size_t max_free;
+
+    size_t split_cnt;           //总计分裂次数
+    size_t merge_cnt;           //总计合并次数
+    size_t merge3_cnt;          //总计三合一次数
 }heap_stats_view;
+
+size_t heap_snapshot(heap_block_view *buf , size_t cap , heap_stats_view *st);
+
+#ifdef __cplusplus
+}
+#endif
 
 #endif
