@@ -40,18 +40,18 @@ block *flist_head(void);
 typedef struct {
     size_t offset;              //块起始指针（含块头）
     size_t size;                //块总大小(含块头)
-    uint32_t reserved;          //显式填充，充满8 bytes
+    uint32_t reserved;          //显式填充，充满 8 bytes
     uint32_t in_use;            //1 = 已分配
 }heap_block_view;
 
 typedef struct {
-    size_t arena_size;
-    size_t block_cnt;
-    size_t used_cnt;
-    size_t free_block_cnt;
-    size_t used_bytes;
-    size_t free_bytes;
-    size_t max_free;
+    size_t arena_size;          //总大小
+    size_t block_cnt;           //块总数
+    size_t used_cnt;            //已用块总数
+    size_t free_block_cnt;      //空闲块总数
+    size_t used_bytes;          //已用块大小
+    size_t free_bytes;          //空闲块大小
+    size_t max_free;            //最大空闲块大小
 
     size_t split_cnt;           //总计分裂次数
     size_t merge_cnt;           //总计合并次数
