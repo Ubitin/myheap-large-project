@@ -36,4 +36,11 @@ void* my_malloc(size_t n) {
     return (char*)b + OVERHEAD;                                   /*返回首址（不包含块头）*/
 }
 
+size_t my_usable_size(void *p) {
+    block *b = (block*)p;
+    size_t sz = b->size & SIZE_MASK;
+    return sz - OVERHEAD;
+}
+
 size_t heap_split_count(void) {return g_split_cnt;}
+void split_cnt_reset(void) {g_split_cnt = 0;}

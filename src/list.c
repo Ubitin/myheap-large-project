@@ -27,3 +27,4 @@ block* flist_find_fit(size_t need) {             //遍历空闲链表找到第�
 }
 
 block *flist_head() {return free_head;}
+void flist_reset() {free_head = NULL;}

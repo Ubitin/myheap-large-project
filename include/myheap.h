@@ -14,6 +14,7 @@ extern "C" {
 void arena_init(size_t bytes);
 char* arena_begin(void);
 size_t arena_size(void);
+void arena_reset(size_t bytes);
 
 /*在 malloc.c 中*/
 void* my_malloc(size_t n);
@@ -21,6 +22,7 @@ void my_free(void* p);
 size_t heap_split_count(void);
 size_t heap_merge_count(void);
 size_t heap_merge3_count(void);
+void split_cnt_reset(void);
 
 /*在 calloc_realloc.c 中*/
 void* my_calloc(size_t n,size_t sz);
@@ -35,6 +37,7 @@ void flist_insert(block* b);
 void flist_erase(block* b);
 block* flist_find_fit(size_t need);
 block *flist_head(void);
+void flist_reset(void);
 
 //快照接口
 typedef struct {
@@ -59,6 +62,8 @@ typedef struct {
 }heap_stats_view;
 
 size_t heap_snapshot(heap_block_view *buf , size_t cap , heap_stats_view *st);
+
+size_t my_usable_size(void *p);  //返回该块载荷大小（size - OVERHEAD）
 
 #ifdef __cplusplus
 }

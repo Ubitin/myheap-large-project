@@ -9,7 +9,7 @@ static ImU32 seg_color(bool used) {
 // 绘制堆布局
 void ui_draw_heap_bar(void) {
     const float H = 72.0f;
-    ImVec2 p0 = ImGui::GetCursorPos();
+    ImVec2 p0 = ImGui::GetCursorScreenPos();
     float W = ImGui::GetContentRegionAvail().x;
     const char *base = arena_begin();
     ImDrawList *dl = ImGui::GetWindowDrawList();
@@ -27,13 +27,22 @@ void ui_draw_heap_bar(void) {
         x += w;
     }
 
+    for(size_t i = 0;i < g_seg_n;++ i) {
+        ImU32 col = seg_color(g_seg[i].used);
+        dl->AddRectFilled(ImVec2(g_seg[i].x , p0.y) , ImVec2(g_seg[i].x + g_seg[i].w , p0.y + H) , col);
+    }
+    if(g_sel >= 0 && g_sel < (int)g_seg_n) {
+        dl->AddRect(ImVec2(g_seg[g_sel].x , p0.y) , ImVec2(g_seg[g_sel].x + g_seg[g_sel].w , p0.y + H) , IM_COL32(241 , 196 , 15 , 255));
+    }
+    ImGui::Dummy(ImVec2(W , H));
+
     g_seg_n = g_nblocks;
 
     // 按照刚才记录的堆的布局画
     ImVec2 m = ImGui::GetIO().MousePos;
     if(ImGui::IsMouseClicked(0) && m.y >= p0.y && m.y <= p0.y + H) {
         g_sel = -1;
-        for(int i = 0;i < (int)g_seg_n;++ i) {
+        for(size_t i = 0;i < g_seg_n;++ i) {
             if(m.x >= g_seg[i].x && m.x < g_seg[i].x + g_seg[i].w) { g_sel = i; break;}
 
             // 悬停提示
@@ -43,7 +52,7 @@ void ui_draw_heap_bar(void) {
                 ImGui::Text("块 #%zu", i);
                 ImGui::Separator();
                 ImGui::Text("偏移      +%zu", g_seg[i].off);
-                ImGui::Text("地址      %p", (void *)(arena_begin() + g_seg[i].off));
+                ImGui::Text("地址      %p", (void *)(base + g_seg[i].off));
                 ImGui::Text("size      %zu B（含 32 字节头）", g_seg[i].size);
                 ImGui::Text("payload   %zu B", g_seg[i].size - HEAP_OVERHEAD);
                 ImGui::Text("状态      %s", g_seg[i].used ? "已用" : "空闲");

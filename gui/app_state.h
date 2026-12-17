@@ -38,6 +38,9 @@ extern bool g_dirty;
 // 越界演示结果
 extern int g_last_sig;
 
+// 合并演示
+void app_do_merge_demo(void);
+
 // 操作/交互
 void app_init(void);
 void app_do_alloc(void);

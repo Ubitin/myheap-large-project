@@ -1,12 +1,15 @@
 #include "myheap.h"
 #include "app_state.h"
 #include <imgui.h>
+#include <sys/wait.h>
+#include <csignal>
+#include <string.h>
 
 // 内存分配可视化
 static void draw_alloc_row(void) {
     ImGui::InputInt("字节数" , &g_input_n , 8 , 64);
     if(g_input_n < 1) g_input_n = 1;
-    if(g_input_n > (1u << 20)) g_input_n = (1u << 20);
+    if(g_input_n > (1 << 20)) g_input_n = (1 << 20);
 
     ImGui::SameLine();
     if(ImGui::Button("分配") || ImGui::IsKeyPressed(ImGuiKey_Enter)) app_do_alloc();
@@ -29,5 +32,32 @@ static void draw_ops_row(void) {
 
 // 越界测试按钮
 static void draw_msg_row(void) {
-    
+    if(ImGui::Button("触发越界（子进程）")) app_do_overflow();
+
+    if(g_last_sig == SIGSEGV) {
+        ImGui::TextColored(ImVec4(1 , 0.4f , 0.4f , 1) , "子进程被信号 11 (SIGSEGV) 杀死 —— GUI 存活");
+    }
+    else if(g_last_sig == 0) {
+        ImGui::TextColored(ImVec4(0.6f , 0.8f , 0.6f , 1) , "子进程正常退出（没越界，或越界未被检测）");
+    }
+    else if(g_last_sig < 0) {
+        ImGui::TextColored(ImVec4(1 , 0.6f , 0.3f , 1 ), "fork 失败");
+    }
+}
+
+void app_reset_heap(void) {
+    arena_reset(1u << 20);
+    for(int i = 0;i < MAX_SLOT;++ i) {
+        g_slot[i] = NULL; g_sz[i] = 0;
+    }
+    g_sel = -1;
+    g_frag_pos = 0;
+    memset(g_frag , 0 , sizeof(g_frag));
+    g_dirty = 1;
+}
+
+void ui_draw_panel(void) {
+    draw_alloc_row();
+    draw_msg_row();
+    draw_ops_row();
 }

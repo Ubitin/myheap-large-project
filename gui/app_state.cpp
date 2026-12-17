@@ -6,10 +6,26 @@
 #include <sys/wait.h>
 #include <sys/resource.h>
 
+void *g_slot[MAX_SLOT];
+size_t g_sz[MAX_SLOT];
+int g_input_n = 0;
+char g_msg[128];
+Seg g_seg[MAX_SEG];
+size_t g_seg_n = 0;
+int g_sel = -1;
+heap_block_view g_blocks[MAX_SEG];
+heap_stats_view g_st;
+size_t g_nblocks = 0;
+float g_frag[RING];
+int g_frag_pos = 0;
+bool g_dirty = 0;
+int g_last_sig = 0;
+
+
 // 初始化
 void app_init(void) {
     for(int i = 0;i < MAX_SLOT;++ i) g_slot[i] = NULL;
-    g_sel = 0;
+    g_sel = -1;
     for(int i = 0;i < RING;++ i) g_frag[i] = 0.0;
     g_dirty = 0;
 }
@@ -94,7 +110,7 @@ void app_do_overflow(void) {
 
         char *p = (char*)my_malloc(64);
         if(!p) _exit(2);
-        p[64] = 0xaa;                     // 越界写
+        p[arena_size()] = 1;                    // 越界写
 
         _exit(0);
     }
