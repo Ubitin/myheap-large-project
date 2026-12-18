@@ -42,7 +42,7 @@ build/test_%:tests/test_%.c $(OBJ)
 	@mkdir -p build
 	$(CC) $(CFLAGS) $(INC) -Itests $< $(OBJ) -o $@
 
-build/myheap:$(OBJ) $(SEG) build/d4_overflow.o
+build/myheap:$(OBJ) $(SEG) build/d2_fragment.o
 	$(CC) $^ -o $@
 
 build/myheap-gui:$(OBJ) $(GUI_SRC)
